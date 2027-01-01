@@ -4,8 +4,8 @@
 (function () {
   'use strict';
 
-  const SUPABASE_URL = 'PEGA_AQUI_TU_URL';
-  const SUPABASE_KEY = 'PEGA_AQUI_TU_PUBLISHABLE_KEY';
+  const SUPABASE_URL = 'https://vwzdgfqhvzhpfyllollr.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_xWI7ubb5jGHJdDTW6VRsYA_oJu_4R6F';
 
   /* ---------------------------------------------------------------- Constantes */
   const BUCKET = 'posts-photos';
