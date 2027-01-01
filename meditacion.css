@@ -1,0 +1,305 @@
+/* Módulo de Meditación: todas las clases llevan el prefijo .med- */
+
+.med-root {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  color: var(--text, #fff);
+  font-family: 'Inter', system-ui, sans-serif;
+  text-align: center;
+}
+
+.med-root *,
+.med-root *::before,
+.med-root *::after { box-sizing: border-box; }
+
+.med-root [hidden] { display: none !important; }
+
+.med-title,
+.med-month,
+.med-day-title {
+  margin: 0;
+  font-family: 'Montserrat', system-ui, sans-serif;
+}
+
+.med-title { font-size: 1.7rem; font-weight: 800; }
+.med-month,
+.med-day-title { font-size: 1rem; font-weight: 700; }
+.med-subtitle { margin: 4px 0 0; color: var(--muted, #9aa0a6); font-size: 0.9rem; }
+
+.med-card {
+  background: var(--surface, #181b1f);
+  border-radius: var(--radius, 22px);
+  padding: 18px 14px;
+}
+
+/* Botones y campos */
+.med-pill,
+.med-btn,
+.med-nav,
+.med-delete,
+.med-day,
+.med-input {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.med-root button:focus-visible,
+.med-root input:focus-visible,
+.med-custom:focus-within {
+  outline: 2px solid var(--mint, #8ff5cf);
+  outline-offset: 2px;
+}
+
+.med-root button:disabled,
+.med-root input:disabled { opacity: 0.45; cursor: default; }
+
+.med-presets {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.med-pill,
+.med-custom {
+  min-height: 44px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.med-pill { padding: 0 14px; font-weight: 600; }
+
+.med-custom {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 14px;
+  color: var(--muted, #9aa0a6);
+}
+
+.med-custom-input {
+  width: 48px;
+  padding: 0;
+  background: transparent;
+  text-align: center;
+  font-size: 16px; /* evita el zoom automático en iOS */
+}
+
+.med-custom-input:focus-visible { outline: none !important; }
+
+.med-pill.med-is-active,
+.med-custom.med-is-active {
+  background: var(--gradient, linear-gradient(135deg, #8ff5cf, #c9c2ff));
+  color: #0d0f10;
+}
+
+.med-custom.med-is-active .med-custom-input { color: #0d0f10; }
+
+.med-input { -moz-appearance: textfield; appearance: textfield; }
+.med-input::-webkit-inner-spin-button,
+.med-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* Temporizador */
+.med-dial {
+  position: relative;
+  width: min(100%, 280px);
+  aspect-ratio: 1;
+  margin: 20px auto;
+}
+
+.med-svg { display: block; width: 100%; height: 100%; }
+.med-stop-mint { stop-color: var(--mint, #8ff5cf); }
+.med-stop-lavender { stop-color: var(--lavender, #c9c2ff); }
+
+.med-track,
+.med-ring { fill: none; stroke-width: 14; }
+.med-track { stroke: rgba(255, 255, 255, 0.08); }
+.med-ring { stroke-linecap: round; }
+
+.med-readout {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.med-time {
+  font-family: 'Montserrat', system-ui, sans-serif;
+  font-size: clamp(2.6rem, 15vw, 3.6rem);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.med-status { margin-top: 8px; color: var(--muted, #9aa0a6); font-size: 0.85rem; }
+
+.med-actions { display: flex; gap: 10px; }
+
+.med-btn {
+  flex: 1;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  font-weight: 700;
+}
+
+.med-btn-primary {
+  background: var(--gradient, linear-gradient(135deg, #8ff5cf, #c9c2ff));
+  color: #0d0f10;
+}
+
+.med-message,
+.med-feedback {
+  margin: 12px 0 0;
+  color: var(--mint, #8ff5cf);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.med-message:empty,
+.med-feedback:empty { margin: 0; }
+
+/* Resumen */
+.med-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.med-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 6px;
+  border-radius: var(--radius, 22px);
+  background: #fff;
+  color: #0d0f10;
+}
+
+.med-stat:nth-child(1) { background: var(--mint, #8ff5cf); }
+.med-stat:nth-child(2) { background: var(--lavender, #c9c2ff); }
+
+.med-stat-value {
+  font-family: 'Montserrat', system-ui, sans-serif;
+  font-size: 1.6rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.med-stat-label { font-size: 0.72rem; font-weight: 600; line-height: 1.25; }
+
+/* Calendario */
+.med-cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.med-nav {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.med-weekdays,
+.med-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.med-weekdays {
+  margin-bottom: 6px;
+  color: var(--muted, #9aa0a6);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.med-day {
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.med-day.med-is-future { color: var(--muted, #9aa0a6); opacity: 0.5; }
+.med-day.med-is-today { border-color: var(--lavender, #c9c2ff); font-weight: 800; }
+
+.med-day.med-is-done {
+  background: var(--gradient, linear-gradient(135deg, #8ff5cf, #c9c2ff));
+  color: #0d0f10;
+  font-weight: 800;
+}
+
+.med-day.med-is-selected { box-shadow: 0 0 0 2px #fff; }
+
+/* Detalle del día */
+.med-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.med-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 6px 6px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  text-align: left;
+}
+
+.med-delete {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgba(255, 110, 130, 0.16);
+  color: #ff9aa8;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.med-empty { color: var(--muted, #9aa0a6); font-size: 0.9rem; }
+
+.med-form { display: flex; gap: 8px; }
+
+.med-form-input {
+  width: 110px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 16px;
+  cursor: text;
+}
+
+@media (max-width: 340px) {
+  .med-form { flex-direction: column; }
+  .med-form-input { width: 100%; }
+}
