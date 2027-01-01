@@ -1,4 +1,4 @@
-/* Módulo de Rutinas: series independientes, descansos opcionales y modo guiado */
+/* Módulo de Rutinas: series independientes, descansos opcionales y modo guiado con lista desplegable */
 (function () {
   'use strict';
 
@@ -238,6 +238,16 @@
     return parts.join(' · ');
   }
 
+  function getExerciseState(ex) {
+    if (ex.status === 'skipped') return 'skipped';
+    var totalCount = ex.setList.length;
+    var doneCount = ex.setList.filter(function (s) { return s.done; }).length;
+    if (totalCount > 0 && doneCount === totalCount) return 'done';
+    if (ex.status === 'done' && doneCount > 0) return 'done';
+    if (doneCount > 0) return 'partial';
+    return 'pending';
+  }
+
   function serializeWorkoutExercise(ex, setsOverride) {
     var list = (setsOverride || normalizeSets(ex)).map(function (s) {
       return {
@@ -359,6 +369,23 @@
     });
     (children || []).forEach(function (c) { if (c) el.appendChild(c); });
     return el;
+  }
+
+  function listIconSvg() {
+    return svgEl('svg', { class: 'rut-ex-dd-icon', viewBox: '0 0 24 24', fill: 'none', 'aria-hidden': 'true' }, [
+      svgEl('path', { d: 'M4 7h16M4 12h16M4 17h10', stroke: 'currentColor', 'stroke-width': 2.2, 'stroke-linecap': 'round' })
+    ]);
+  }
+
+  function chevronSvg(open) {
+    return svgEl('svg', {
+      class: 'rut-ex-dd-chevron' + (open ? ' rut-ex-dd-chevron-open' : ''),
+      viewBox: '0 0 24 24',
+      fill: 'none',
+      'aria-hidden': 'true'
+    }, [
+      svgEl('path', { d: 'M6 9l6 6 6-6', stroke: 'currentColor', 'stroke-width': 2.4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })
+    ]);
   }
 
   function button(label, className, onClick, extra) {
@@ -545,6 +572,7 @@
     if (r.kind === 'set') {
       g.phase = 'exercise';
       g.rest = null;
+      g.listOpen = false;
       render();
       if (!skipped) toast('¡Tiempo! Siguiente serie');
       return;
@@ -552,6 +580,7 @@
 
     var nextIdx = r.nextExerciseIndex;
     g.rest = null;
+    g.listOpen = false;
     if (typeof nextIdx === 'number' && g.exercises[nextIdx]) {
       g.currentIndex = nextIdx;
       g.phase = 'exercise';
@@ -632,7 +661,7 @@
           }
         },
           h('span', { class: 'rut-mode-title', text: '▶ Modo guiado (ejercicio a ejercicio)' }),
-          h('span', { class: 'rut-mode-desc', text: 'Series interactivas, temporizador circular de descanso y transición entre ejercicios.' })),
+          h('span', { class: 'rut-mode-desc', text: 'Series interactivas, temporizador circular de descanso y lista desplegable para cambiar el orden.' })),
         h('button', {
           type: 'button',
           class: 'rut-mode-btn rut-mode-light',
@@ -1152,16 +1181,6 @@
     });
   }
 
-  function persistWorkout(payload) {
-    var isLatest = !sessionsOf(payload.routineId).some(function (w) { return w.date > payload.date; });
-    var workouts = read(KEY_WORKOUTS);
-    workouts.push(payload);
-    if (!write(KEY_WORKOUTS, workouts)) return false;
-
-    if (payload.updateBase && isLatest) updateBaseValues(payload);
-    return true;
-  }
-
   // Los ejercicios extra no se añaden a la rutina: solo se actualizan los existentes
   function updateBaseValues(workout) {
     var routines = read(KEY_ROUTINES);
@@ -1306,25 +1325,15 @@
     }
 
     train.saving = true;
-    var workout = {
+    var toSave = {
       id: uid(),
       routineId: train.routineId,
       routineName: train.routineName,
       date: train.date,
       performedAt: new Date().toISOString(),
-      updateBase: train.updateBase,
       exercises: train.exercises.map(function (ex) {
         return serializeWorkoutExercise(ex);
       })
-    };
-
-    var toSave = {
-      id: workout.id,
-      routineId: workout.routineId,
-      routineName: workout.routineName,
-      date: workout.date,
-      performedAt: workout.performedAt,
-      exercises: workout.exercises
     };
 
     var isLatest = !sessionsOf(train.routineId).some(function (w) { return w.date > toSave.date; });
@@ -1361,6 +1370,7 @@
       exercises: exercises,
       currentIndex: 0,
       phase: 'exercise', // exercise | rest | transition | summary
+      listOpen: false,
       rest: null,
       dirty: false,
       saving: false
@@ -1385,15 +1395,119 @@
     var doneEx = 0;
     var activeEx = 0;
     g.exercises.forEach(function (ex) {
-      if (ex.status === 'skipped') return;
+      var st = getExerciseState(ex);
+      if (st === 'skipped') return;
       activeEx++;
-      if (ex.status === 'done') doneEx++;
+      if (st === 'done') doneEx++;
       ex.setList.forEach(function (s) {
         totalSets++;
         if (s.done) doneSets++;
       });
     });
     return { totalSets: totalSets, doneSets: doneSets, doneEx: doneEx, activeEx: activeEx };
+  }
+
+  function renderGuidedDropdown(prog) {
+    var g = state.guided;
+    var isOpen = !!g.listOpen;
+
+    var trigger = h('button', {
+      type: 'button',
+      class: 'rut-ex-dd-trigger',
+      'aria-expanded': String(isOpen),
+      'aria-controls': 'rut-ex-drawer',
+      onclick: function () {
+        g.listOpen = !g.listOpen;
+        render();
+      }
+    },
+      h('span', { class: 'rut-ex-dd-left' },
+        listIconSvg(),
+        h('span', { class: 'rut-ex-dd-title', text: 'Lista de ejercicios' })),
+      h('span', { class: 'rut-ex-dd-right' },
+        h('span', {
+          class: 'rut-ex-dd-count' + (prog.doneEx > 0 ? ' rut-ex-dd-count-green' : ''),
+          text: prog.doneEx + '/' + prog.activeEx + ' hechos'
+        }),
+        chevronSvg(isOpen)));
+
+    if (!isOpen) {
+      return h('div', { class: 'rut-ex-dd' }, trigger);
+    }
+
+    var list = h('div', {
+      id: 'rut-ex-drawer',
+      class: 'rut-ex-dd-list',
+      role: 'navigation',
+      'aria-label': 'Elegir ejercicio'
+    }, g.exercises.map(function (ex, idx) {
+      var exState = getExerciseState(ex);
+      var isActive = idx === g.currentIndex && g.phase === 'exercise';
+      var isNext = g.phase === 'transition' && g.rest && g.rest.nextExerciseIndex === idx;
+      var totalCount = ex.setList.length;
+      var doneCount = ex.setList.filter(function (s) { return s.done; }).length;
+
+      var cls = 'rut-ex-item';
+      if (exState === 'done') cls += ' rut-ex-item-done';
+      else if (exState === 'partial') cls += ' rut-ex-item-partial';
+      else if (exState === 'skipped') cls += ' rut-ex-item-skipped';
+      if (isActive) cls += ' rut-ex-item-active';
+
+      var badgeText = exState === 'done' ? '✓' : (exState === 'skipped' ? '–' : String(idx + 1));
+      var subText;
+      if (exState === 'done') {
+        subText = doneCount + '/' + totalCount + ' series completadas';
+      } else if (exState === 'partial') {
+        subText = doneCount + '/' + totalCount + ' series · En curso';
+      } else {
+        subText = plural(totalCount, 'serie', 'series') + (ex.extra ? ' · Extra' : '');
+      }
+
+      var rightEl;
+      if (exState === 'done' && isActive) {
+        rightEl = h('span', { class: 'rut-ex-tag rut-ex-tag-done', text: 'Hecho · Ahora' });
+      } else if (exState === 'done') {
+        rightEl = h('span', { class: 'rut-ex-tag rut-ex-tag-done', text: 'Hecho' });
+      } else if (exState === 'skipped') {
+        rightEl = h('span', { class: 'rut-ex-tag rut-ex-tag-muted', text: 'Saltado' });
+      } else if (isActive) {
+        rightEl = h('span', { class: 'rut-ex-tag rut-ex-tag-active', text: 'Ahora' });
+      } else if (isNext) {
+        rightEl = h('span', { class: 'rut-ex-tag rut-ex-tag-active', text: 'Siguiente' });
+      } else {
+        rightEl = h('span', { class: 'rut-ex-item-arrow', 'aria-hidden': 'true', text: '›' });
+      }
+
+      return h('button', {
+        type: 'button',
+        class: cls,
+        'aria-current': isActive ? 'true' : null,
+        onclick: function () {
+          if (idx === g.currentIndex && g.phase === 'exercise') {
+            g.listOpen = false;
+            render();
+            return;
+          }
+          stopRestTimer();
+          g.rest = null;
+          g.currentIndex = idx;
+          g.phase = 'exercise';
+          g.listOpen = false;
+          render();
+          if (root.offsetParent !== null) root.scrollIntoView({ block: 'start' });
+        }
+      },
+        h('span', { class: 'rut-ex-item-badge', 'aria-hidden': 'true', text: badgeText }),
+        h('span', { class: 'rut-ex-item-info' },
+          h('span', {
+            class: 'rut-ex-item-name',
+            text: (ex.name || '').trim() || (ex.extra ? 'Ejercicio extra (sin nombre)' : 'Ejercicio ' + (idx + 1))
+          }),
+          h('span', { class: 'rut-ex-item-sub', text: subText })),
+        rightEl);
+    }));
+
+    return h('div', { class: 'rut-ex-dd rut-ex-dd-open' }, trigger, list);
   }
 
   function guidedTopBar() {
@@ -1420,27 +1534,6 @@
     var prog = guidedProgressCounts(g);
     var pct = prog.totalSets ? Math.round((prog.doneSets / prog.totalSets) * 100) : 0;
 
-    var dots = h('div', { class: 'rut-ex-dots', role: 'navigation', 'aria-label': 'Ejercicios de la rutina' },
-      g.exercises.map(function (ex, idx) {
-        var cls = 'rut-ex-dot';
-        if (idx === g.currentIndex && g.phase === 'exercise') cls += ' rut-ex-dot-active';
-        if (ex.status === 'done') cls += ' rut-ex-dot-done';
-        if (ex.status === 'skipped') cls += ' rut-ex-dot-skipped';
-        return h('button', {
-          type: 'button',
-          class: cls,
-          title: ex.name || 'Ejercicio ' + (idx + 1),
-          text: ex.status === 'done' ? '✓' : String(idx + 1),
-          onclick: function () {
-            stopRestTimer();
-            g.rest = null;
-            g.currentIndex = idx;
-            g.phase = 'exercise';
-            render();
-          }
-        });
-      }));
-
     return h('div', { class: 'rut-guided-top' },
       backBar(g.routineName,
         function () { go('routines'); },
@@ -1451,7 +1544,7 @@
         h('div', { class: 'rut-prog-track' },
           h('div', { class: 'rut-prog-fill', style: 'width:' + pct + '%' })),
         h('span', { class: 'rut-prog-text', text: prog.doneSets + '/' + prog.totalSets + ' series' })),
-      dots);
+      g.phase !== 'summary' ? renderGuidedDropdown(prog) : null);
   }
 
   function renderGuided() {
@@ -1550,12 +1643,14 @@
         g.exercises.push(moved);
         var nextPending = g.exercises.findIndex(function (e) { return e.status === 'pending'; });
         g.currentIndex = nextPending >= 0 ? nextPending : 0;
+        g.listOpen = false;
         render();
         toast('Pospuesto: ' + (moved.name || 'ejercicio'));
       }));
     }
 
     flowActions.appendChild(button(ex.extra ? 'Quitar' : 'Saltar', 'rut-btn-ghost rut-text-danger', function () {
+      g.listOpen = false;
       if (ex.extra) {
         g.exercises.splice(g.currentIndex, 1);
         var nextAfterDel = findNextPendingIndex(g, g.currentIndex - 1);
@@ -1609,6 +1704,7 @@
           status: 'pending'
         });
         g.currentIndex = g.exercises.length - 1;
+        g.listOpen = false;
         g.dirty = true;
         render();
         var input = root.querySelector('input[aria-label="Nombre del ejercicio extra"]');
@@ -1616,6 +1712,7 @@
       }),
       button('Terminar', 'rut-btn-ghost', function () {
         stopRestTimer();
+        g.listOpen = false;
         g.phase = 'summary';
         render();
       })));
@@ -1638,6 +1735,7 @@
       return;
     }
 
+    if (ex.status === 'skipped') ex.status = 'pending';
     vibrate(25);
     var nextUndone = ex.setList.findIndex(function (s) { return !s.done; });
 
@@ -1651,6 +1749,7 @@
     if (restSec > 0) {
       var nextSet = ex.setList[nextUndone];
       g.phase = 'rest';
+      g.listOpen = false;
       g.rest = {
         kind: 'set',
         totalSeconds: restSec,
@@ -1676,6 +1775,7 @@
     var g = state.guided;
     var ex = g.exercises[g.currentIndex];
     ex.status = 'done';
+    g.listOpen = false;
     var doneSets = ex.setList.filter(function (s) { return s.done; });
     var vol = computeStats(doneSets.length ? doneSets : ex.setList).realVolume;
     var wasUp = isProgressUp(doneSets.length ? doneSets : ex.setList, ex.previous);
@@ -1812,6 +1912,7 @@
       card.appendChild(button('← Volver al ejercicio anterior', 'rut-btn-ghost rut-btn-small', function () {
         stopRestTimer();
         g.rest = null;
+        g.listOpen = false;
         g.phase = 'exercise';
         render();
       }));
