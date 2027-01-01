@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0f10">
+  <title>Ascender · Tu gimnasio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:ital,wght@0,600;0,800;0,900;1,900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+
+    <!-- ================= BIENVENIDA ================= -->
+    <div class="welcome" id="welcome">
+      <div class="welcome__hero">
+        <div class="welcome__bgtext" aria-hidden="true">
+          <span>Ascender Ascender</span>
+          <span>Ascender Ascender</span>
+          <span>Ascender Ascender</span>
+          <span>Ascender Ascender</span>
+          <span>Ascender Ascender</span>
+          <span>Ascender Ascender</span>
+          <span>Ascender Ascender</span>
+        </div>
+
+        <div class="photo-frame">
+          <div class="photo-frame__inner">
+            <!-- Ilustración por defecto -->
+            <svg id="default-art" viewBox="0 0 200 200" role="img" aria-label="Atleta levantando una barra">
+              <defs>
+                <linearGradient id="art-grad" x1="0" y1="0" x2="200" y2="200" gradientUnits="userSpaceOnUse">
+                  <stop offset="0" stop-color="#8ff5cf"/>
+                  <stop offset="1" stop-color="#c9c2ff"/>
+                </linearGradient>
+              </defs>
+              <rect width="200" height="200" fill="#181b1f"/>
+              <circle cx="100" cy="108" r="66" fill="url(#art-grad)" opacity="0.14"/>
+              <!-- barra y discos -->
+              <path d="M24 52H176" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+              <g fill="url(#art-grad)">
+                <rect x="30" y="30" width="12" height="44" rx="5"/>
+                <rect x="46" y="36" width="9" height="32" rx="4"/>
+                <rect x="145" y="36" width="9" height="32" rx="4"/>
+                <rect x="158" y="30" width="12" height="44" rx="5"/>
+              </g>
+              <!-- atleta -->
+              <g fill="none" stroke="url(#art-grad)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M70 53L78 91L100 97L122 91L130 53"/>
+                <path d="M100 98V128"/>
+                <path d="M100 128L76 148L73 176"/>
+                <path d="M100 128L124 148L127 176"/>
+              </g>
+              <circle cx="100" cy="74" r="13" fill="#ffffff"/>
+              <path d="M52 185H148" stroke="#ffffff" stroke-opacity="0.18" stroke-width="5" stroke-linecap="round"/>
+            </svg>
+            <img id="user-photo" alt="Tu foto" hidden>
+          </div>
+        </div>
+
+        <div class="photo-actions">
+          <button type="button" class="chip" id="photo-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>
+            </svg>
+            <span id="photo-btn-text">Subir foto</span>
+          </button>
+          <button type="button" class="chip" id="photo-remove" hidden>Quitar</button>
+        </div>
+        <input type="file" id="photo-input" accept="image/*" hidden>
+        <p class="photo-status" id="photo-status" role="status"></p>
+      </div>
+
+      <div class="welcome__panel">
+        <h1 class="greeting">Hola <span class="greeting__name" data-name>crack</span>, a entrenar flacow, hay que ascender</h1>
+
+        <div class="name-row">
+          <button type="button" class="chip edit-name" id="edit-name" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>
+            </svg>
+            Editar nombre
+          </button>
+
+          <form class="name-form" id="name-form" novalidate>
+            <label class="sr-only" for="name-input">Tu nombre</label>
+            <input type="text" id="name-input" maxlength="20" placeholder="Escribe tu nombre" autocomplete="given-name" enterkeyhint="done">
+            <button type="submit">Guardar</button>
+          </form>
+        </div>
+
+        <button type="button" class="btn-primary" id="enter-btn">
+          Entrar
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- ================= APP PRINCIPAL ================= -->
+    <div class="main" id="main" hidden>
+      <header class="header">
+        <div>
+          <p class="header__hello">Hola, <span data-name>crack</span></p>
+          <h1 class="header__title" id="header-title">Rutinas</h1>
+        </div>
+        <button type="button" class="icon-btn" id="back-btn" aria-label="Cambiar nombre o foto">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/>
+          </svg>
+        </button>
+      </header>
+
+      <main class="content" id="content">
+        <section class="tab-panel" id="tab-meditacion" data-title="Meditación">
+          <div class="card empty-state">
+            <div class="empty-state__icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="5" r="2.5"/><path d="M12 9v6M12 10c-2 3-4 4-7 4M12 10c2 3 4 4 7 4M4 20c3-4 13-4 16 0M4 20h16"/>
+              </svg>
+            </div>
+            <h2>Respira y recupera</h2>
+            <p>Próximamente... sesiones guiadas para calmar la mente y descansar mejor.</p>
+            <span class="badge">En camino</span>
+          </div>
+        </section>
+
+        <section class="tab-panel is-active" id="tab-rutinas" data-title="Rutinas">
+          <div class="card empty-state">
+            <div class="empty-state__icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/>
+              </svg>
+            </div>
+            <h2>A mover hierro</h2>
+            <p>Próximamente... tus entrenamientos, series y repeticiones en un solo sitio.</p>
+            <span class="badge">En camino</span>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="tab-social" data-title="Social">
+          <div class="card empty-state">
+            <div class="empty-state__icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5M16 4.8a3.5 3.5 0 010 6.4M18 14.8c2.2.8 3.500 2.5 3.500 5.2"/>
+              </svg>
+            </div>
+            <h2>Tu equipo</h2>
+            <p>Próximamente... comparte logros y pica a tus colegas.</p>
+            <span class="badge">En camino</span>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="tab-estadisticas" data-title="Estadísticas">
+          <div class="card empty-state">
+            <div class="empty-state__icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 20h16M6 20v-6M12 20V9M18 20V4"/>
+              </svg>
+            </div>
+            <h2>Tu progreso</h2>
+            <p>Próximamente... gráficas de marcas, constancia y evolución.</p>
+            <span class="badge">En camino</span>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="tab-comidas" data-title="Comidas">
+          <div class="card empty-state">
+            <div class="empty-state__icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 3v18M4 3v5a3 3 0 006 0V3M18 21V3c-3 2-4 5-4 10h4"/>
+              </svg>
+            </div>
+            <h2>Gasolina</h2>
+            <p>Próximamente... recetas e ideas para acompañar tus entrenos.</p>
+            <span class="badge">En camino</span>
+          </div>
+        </section>
+      </main>
+
+      <nav class="nav" aria-label="Apartados">
+        <button type="button" class="nav__btn" data-tab="tab-meditacion" aria-label="Meditación">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="5" r="2.5"/><path d="M12 9v6M12 10c-2 3-4 4-7 4M12 10c2 3 4 4 7 4M4 20c3-4 13-4 16 0M4 20h16"/>
+          </svg>
+        </button>
+        <button type="button" class="nav__btn" data-tab="tab-rutinas" aria-label="Rutinas" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/>
+          </svg>
+        </button>
+        <button type="button" class="nav__btn nav__btn--center" data-tab="tab-social" aria-label="Social">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5M16 4.8a3.5 3.5 0 010 6.4M18 14.8c2.2.8 3.500 2.5 3.500 5.2"/>
+          </svg>
+        </button>
+        <button type="button" class="nav__btn" data-tab="tab-estadisticas" aria-label="Estadísticas">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 20h16M6 20v-6M12 20V9M18 20V4"/>
+          </svg>
+        </button>
+        <button type="button" class="nav__btn" data-tab="tab-comidas" aria-label="Comidas">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 3v18M4 3v5a3 3 0 006 0V3M18 21V3c-3 2-4 5-4 10h4"/>
+          </svg>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'app_user';
+      var MAX_SIDE = 720;
+      var QUALITY = 0.7;
+
+      var $ = function (id) { return document.getElementById(id); };
+      var welcome = $('welcome');
+      var main = $('main');
+      var nameForm = $('name-form');
+      var nameInput = $('name-input');
+      var editBtn = $('edit-name');
+      var photoInput = $('photo-input');
+      var photoStatus = $('photo-status');
+
+      /* ---------- Datos ---------- */
+      function loadUser() {
+        var empty = { name: '', avatarDataUrl: '' };
+        try {
+          var data = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+          return {
+            name: typeof data.name === 'string' ? data.name : '',
+            avatarDataUrl: typeof data.avatarDataUrl === 'string' ? data.avatarDataUrl : ''
+          };
+        } catch (e) {
+          return empty;
+        }
+      }
+
+      function saveUser() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      var user = loadUser();
+
+      /* ---------- Pintado ---------- */
+      function renderName(name) {
+        document.querySelectorAll('[data-name]').forEach(function (el) {
+          el.textContent = name || 'crack';
+        });
+      }
+
+      function showNameForm(show) {
+        nameForm.hidden = !show;
+        editBtn.hidden = show;
+      }
+
+      function renderPhoto() {
+        var hasPhoto = user.avatarDataUrl.indexOf('data:image/') === 0;
+        var img = $('user-photo');
+        if (hasPhoto) img.src = user.avatarDataUrl;
+        else img.removeAttribute('src');
+        img.hidden = !hasPhoto;
+        // Los SVG no admiten la propiedad .hidden: se usa el atributo
+        $('default-art').toggleAttribute('hidden', hasPhoto);
+        $('photo-remove').hidden = !hasPhoto;
+        $('photo-btn-text').textContent = hasPhoto ? 'Cambiar foto' : 'Subir foto';
+      }
+
+      /* ---------- Nombre ---------- */
+      function commitName() {
+        var value = nameInput.value.trim();
+        if (!value) {
+          nameInput.focus();
+          return false;
+        }
+        user.name = value;
+        saveUser();
+        renderName(value);
+        showNameForm(false);
+        return true;
+      }
+
+      nameForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (commitName()) nameInput.blur();
+      });
+
+      nameInput.addEventListener('input', function () {
+        renderName(nameInput.value.trim());
+      });
+
+      editBtn.addEventListener('click', function () {
+        nameInput.value = user.name;
+        showNameForm(true);
+        nameInput.focus();
+      });
+
+      /* ---------- Foto ---------- */
+      function compressImage(file) {
+        return new Promise(function (resolve, reject) {
+          var url = URL.createObjectURL(file);
+          var img = new Image();
+
+          img.onload = function () {
+            var scale = Math.min(1, MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
+            var canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+            canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+
+            var ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#181b1f'; // fondo para PNG transparentes
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+            URL.revokeObjectURL(url);
+            resolve(canvas.toDataURL('image/jpeg', QUALITY));
+          };
+
+          img.onerror = function () {
+            URL.revokeObjectURL(url);
+            reject(new Error('Imagen no válida'));
+          };
+
+          img.src = url;
+        });
+      }
+
+      $('photo-btn').addEventListener('click', function () { photoInput.click(); });
+
+      photoInput.addEventListener('change', function () {
+        var file = photoInput.files[0];
+        if (!file) return;
+        photoStatus.textContent = 'Preparando foto...';
+
+        compressImage(file)
+          .then(function (dataUrl) {
+            user.avatarDataUrl = dataUrl;
+            renderPhoto();
+            photoStatus.textContent = saveUser() ? '' : 'No se ha podido guardar la foto en este navegador.';
+          })
+          .catch(function () {
+            photoStatus.textContent = 'No se ha podido leer esa imagen. Prueba con un JPG o PNG.';
+          })
+          .then(function () {
+            photoInput.value = ''; // permite volver a elegir la misma foto
+          });
+      });
+
+      $('photo-remove').addEventListener('click', function () {
+        user.avatarDataUrl = '';
+        saveUser();
+        renderPhoto();
+        photoStatus.textContent = '';
+      });
+
+      /* ---------- Bienvenida <-> App ---------- */
+      $('enter-btn').addEventListener('click', function () {
+        if (!nameForm.hidden && !commitName()) return;
+        nameInput.blur();
+        main.hidden = false;
+        welcome.classList.add('is-hidden');
+        welcome.inert = true;
+      });
+
+      $('back-btn').addEventListener('click', function () {
+        welcome.inert = false;
+        welcome.scrollTop = 0;
+        welcome.classList.remove('is-hidden');
+      });
+
+      /* ---------- Pestañas ---------- */
+      var tabButtons = document.querySelectorAll('.nav__btn');
+
+      tabButtons.forEach(function (button) {
+        button.addEventListener('click', function () {
+          var target = $(button.dataset.tab);
+
+          document.querySelectorAll('.tab-panel').forEach(function (panel) {
+            panel.classList.toggle('is-active', panel === target);
+          });
+
+          tabButtons.forEach(function (other) {
+            if (other === button) other.setAttribute('aria-current', 'page');
+            else other.removeAttribute('aria-current');
+          });
+
+          $('header-title').textContent = target.dataset.title;
+          $('content').scrollTop = 0;
+        });
+      });
+
+      /* ---------- Inicio ---------- */
+      renderName(user.name);
+      showNameForm(!user.name);
+      renderPhoto();
+    })();
+  </script>
+</body>
+</html>
