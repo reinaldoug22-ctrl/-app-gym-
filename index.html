@@ -14,6 +14,12 @@
   <link rel="stylesheet" href="estadisticas.css">
   <link rel="stylesheet" href="comidas.css">
   <link rel="stylesheet" href="social.css">
+  <meta name="theme-color" content="#0b0b0f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gym App">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icono-192.png">
 </head>
 <body>
   <div class="app">
@@ -417,5 +423,12 @@
 <script src="comidas.js"></script> 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="social.js"></script>  
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    });
+  }
+</script>  
 </body>
 </html>
